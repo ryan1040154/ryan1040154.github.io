@@ -162,6 +162,26 @@ document.addEventListener("DOMContentLoaded", () => {
       }
     });
   }
+  if (!calmMotion.matches && "IntersectionObserver" in window) {
+    const cards = [...document.querySelectorAll(".projects-grid > .card")];
+    const observer = new IntersectionObserver((entries) => {
+      entries.filter((entry) => entry.isIntersecting).forEach((entry, index) => {
+        entry.target.style.transitionDelay = Math.min(index * 60, 120) + "ms";
+        entry.target.classList.remove("project-waiting");
+        observer.unobserve(entry.target);
+        window.setTimeout(() => entry.target.style.removeProperty("transition-delay"), 650);
+      });
+    }, { threshold: 0.05 });
+    cards.forEach((card) => {
+      card.classList.add("project-waiting");
+      observer.observe(card);
+    });
+    calmMotion.addEventListener("change", () => {
+      if (!calmMotion.matches) return;
+      observer.disconnect();
+      cards.forEach((card) => card.classList.remove("project-waiting"));
+    });
+  }
   const entrance = document.querySelector(".site-entrance");
   if (entrance) {
     const entranceCanvas = entrance.querySelector(".entrance-network");

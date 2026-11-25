@@ -1998,3 +1998,37 @@ main :is(.skills li, .timeline article, .card, .achievement-grid article, .leade
   .footer-inner { padding-inline: 18px; }
   .footer-body { grid-template-columns: minmax(0, 1fr); }
 }
+
+/* A quiet silver finish for the personal monogram. */
+.entrance-mark {
+  width: clamp(144px, 12vw, 168px);
+  height: auto;
+  stroke-width: 2.1;
+  filter: drop-shadow(0 2px 1px #0006);
+}
+.entrance-mark path { stroke: url(#ca-silver); }
+@media (prefers-reduced-motion: no-preference) {
+  .site-entrance:not(.is-entering) .entrance-mark {
+    animation: monogramLight 3.4s ease-in-out infinite;
+  }
+  .site-entrance.is-entering .entrance-mark path {
+    animation: markTrace .8s cubic-bezier(.22,1,.36,1) both;
+  }
+  .projects-grid > .card {
+    transition: opacity .5s ease, translate .5s cubic-bezier(.22,1,.36,1), border-color .25s ease;
+  }
+  .projects-grid > .card.project-waiting { opacity: 0; translate: 0 8px; }
+  .projects-grid > .card:focus-within { opacity: 1; translate: none; }
+}
+@keyframes markTrace {
+  from { stroke-dasharray: 70 30; stroke-dashoffset: 30; }
+  to { stroke-dasharray: 100 0; stroke-dashoffset: 0; }
+}
+@media (hover: hover) {
+  .projects-grid > .card:hover { border-color: #829687; }
+}
+
+@keyframes monogramLight {
+  0%, 100% { opacity: .55; }
+  50% { opacity: 1; }
+}
