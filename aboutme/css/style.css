@@ -1867,7 +1867,7 @@ main :is(.skills li, .timeline article, .card, .achievement-grid article, .leade
 
 .site-footer {
   background: #e9ede3;
-  border-top: 1px solid #9aab9d;
+
   font: .95rem/1.65 "Segoe UI", "Microsoft JhengHei", "PingFang TC", sans-serif;
 }
 
@@ -1955,10 +1955,14 @@ main :is(.skills li, .timeline article, .card, .achievement-grid article, .leade
   text-underline-offset: .25em;
 }
 
+.footer-nav {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 4px;
+}
+
 .footer-nav a {
-  justify-content: space-between;
-  gap: 16px;
-  border-top: 1px solid var(--line);
   text-decoration: none;
 }
 
@@ -1985,9 +1989,8 @@ main :is(.skills li, .timeline article, .card, .achievement-grid article, .leade
 }
 
 .footer-meta {
-  margin-top: 24px;
-  padding-top: 16px;
-  border-top: 1px solid var(--line);
+  margin-top: 32px;
+  padding-top: 0;
   color: var(--muted);
   font-size: .82rem;
 }
@@ -1996,7 +1999,9 @@ main :is(.skills li, .timeline article, .card, .achievement-grid article, .leade
 
 @media (max-width: 760px) {
   .footer-inner { padding-inline: 18px; }
-  .footer-body { grid-template-columns: minmax(0, 1fr); }
+  .footer-body { grid-template-columns: minmax(0, 1fr); gap: 18px; }
+  .footer-nav { flex-direction: row; flex-wrap: wrap; gap: 4px 24px; }
+  .footer-meta { margin-top: 22px; }
 }
 
 /* A quiet silver finish for the personal monogram. */
