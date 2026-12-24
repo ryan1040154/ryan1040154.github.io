@@ -188,6 +188,8 @@ document.addEventListener("DOMContentLoaded", () => {
     const reducedEntranceMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
     const entranceKey = "ryan-portfolio-entrance-seen";
     let entranceFrame = null;
+    let departure = 0;
+    const effects = new AbortController();
 
     const hasEntered = (() => {
       try {
@@ -199,6 +201,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
     const hideEntrance = () => {
       cancelAnimationFrame(entranceFrame);
+      effects.abort();
       entrance.classList.add("is-hidden");
     };
 
@@ -206,68 +209,119 @@ document.addEventListener("DOMContentLoaded", () => {
       hideEntrance();
     } else {
       entrance.focus({ preventScroll: true });
-      if (entranceCanvas && !reducedEntranceMotion.matches) {
-        const context = entranceCanvas.getContext("2d");
-        const nodes = Array.from({ length: 42 }, () => ({
-          x: Math.random(),
-          y: Math.random(),
-          z: Math.random() * 0.75 + 0.25,
-          phase: Math.random() * Math.PI * 2,
-        }));
-        let width = 0;
-        let height = 0;
-
-        const resizeEntrance = () => {
-          width = entranceCanvas.offsetWidth;
-          height = entranceCanvas.offsetHeight;
-          const dpr = Math.min(window.devicePixelRatio || 1, 2);
-          entranceCanvas.width = Math.round(width * dpr);
-          entranceCanvas.height = Math.round(height * dpr);
-          context.setTransform(dpr, 0, 0, dpr, 0, 0);
+      const ctx = entranceCanvas?.getContext("2d");
+      if (ctx) {
+        let width, height, lastFrame = -100;
+        const resize = () => {
+          width = entranceCanvas.clientWidth;
+          height = entranceCanvas.clientHeight;
+          const ratio = Math.min(devicePixelRatio, 1.75, Math.sqrt(3200000 / (width * height)));
+          entranceCanvas.width = width * ratio;
+          entranceCanvas.height = height * ratio;
+          ctx.setTransform(ratio, 0, 0, ratio, 0, 0);
         };
 
-        const drawEntrance = () => {
-          context.clearRect(0, 0, width, height);
-          const points = nodes.map((node) => {
-            return {
-              x: node.x * width,
-              y: node.y * height,
-              z: node.z,
-            };
-          });
-          for (let index = 0; index < points.length; index += 1) {
-            const point = points[index];
-            for (let other = index + 1; other < points.length; other += 1) {
-              const neighbor = points[other];
-              const distance = Math.hypot(point.x - neighbor.x, point.y - neighbor.y);
-              if (distance > Math.min(width, height) * 0.23) continue;
-              const alpha = (1 - distance / (Math.min(width, height) * 0.23)) * 0.32;
-              context.strokeStyle = `rgba(164, 155, 237, ${alpha})`;
-              context.lineWidth = Math.min(point.z, neighbor.z);
-              context.beginPath();
-              context.moveTo(point.x, point.y);
-              context.lineTo(neighbor.x, neighbor.y);
-              context.stroke();
+        const started = performance.now();
+        // Three banks of bevelled glass fins. Near banks pass the lens first.
+        const aperture = (time, progress, still) => {
+          // A delayed wave of reflected light follows the monogram trace.
+          const cycle = (time - 5) % 10;
+          const idle = !progress && cycle > 0 && cycle < 3
+            ? Math.sin(Math.PI * cycle / 3) ** 2 : 0;
+          const compact = width < 640;
+          const radius = Math.max(compact ? 164 : 225, Math.min(width, height) * .32);
+          const count = compact ? 32 : 48;
+          const step = 2 * Math.PI / count;
+          const charge = Math.sin(Math.PI * Math.min(1, progress / .88));
+          const flight = Math.max(0, (progress - .22) / .78) ** 2;
+          const face = (points, paint) => {
+            ctx.beginPath();
+            for (const [x, y] of points) ctx.lineTo(x, y);
+            ctx.closePath();
+            ctx.fillStyle = paint;
+            ctx.fill();
+          };
+          for (let bank = 0; bank < 3; bank++) {
+            const direction = bank === 1 ? -1 : 1;
+            // Start farther away, letting each layer settle at its own pace.
+            const t = still ? 1 : Math.min(1, Math.max(0, (time - bank * .14) / 1.85));
+            if (!t) continue;
+            const approach = (1 - t) ** 3;
+            const reveal = 1 - (1 - t) ** 4;
+            const depth = 1.22 - bank * .29 - flight * 1.46 + approach * .38;
+            if (depth < .09) continue;
+            const spin = direction * (.045 * time + bank * .37 + .12 * progress + flight * .9 - approach * .42);
+            for (let i = 0; i < count; i++) {
+              const angle = i * step + spin;
+              const wave = Math.sin(angle * 3 - time * .24 + bank);
+              const z = depth + wave * .055;
+              if (z < .1) continue;
+              const inner = radius * (1.24 + wave * .065 - charge * .13);
+              const tilt = direction * (.32 + .08 * wave + .6 * flight);
+              const project = (r, theta, offset) => {
+                const scale = inner * r / Math.max(.04, z - offset);
+                return [scale * Math.cos(angle + theta), scale * Math.sin(angle + theta)];
+              };
+              const a = project(1, 0, 0);
+              const b = project(1, step * .84, .018);
+              const c = project(1.85, tilt + step * .78, .24);
+              const d = project(1.85, tilt, .24);
+              const edge = project(1.018, step * .84, .018);
+              const tip = project(1.85, tilt + step * .84, .21);
+              const incidence = Math.cos(angle * 2 - time * .39 - progress * 6 + bank);
+              const ripple = idle * (.5 + .5 * Math.cos(angle - cycle * 2.1 + bank * .48)) ** 8;
+              const light = Math.min(1, .16 + .84 * ((incidence + 1) / 2) ** 5 + ripple);
+              const warmth = Math.max(0, Math.sin(angle + time * .19)) ** 6;
+              const silver = "rgb(" + (194 + 61 * warmth) + ", " + (204 + 21 * warmth) + ", " + (255 - 67 * warmth) + ")";
+              const metal = ctx.createLinearGradient(...a, ...c);
+              metal.addColorStop(0, "#151422");
+              metal.addColorStop(.12, "#423d59");
+              metal.addColorStop(.32 + .19 * incidence, silver);
+              metal.addColorStop(.64, "#494268");
+              metal.addColorStop(1, "#11121d");
+              ctx.globalAlpha = reveal * Math.min(1, (z - .08) * 6) * (.35 + light * .35 + charge * .3);
+              face([a, b, edge], "#b2a5d5");
+              face([b, c, tip, edge], "#0b0b16");
+              ctx.globalAlpha *= .32 + light * .45 + charge * .23;
+              face([a, b, c, d], metal);
+              ctx.strokeStyle = silver;
+              ctx.lineWidth = .65 + light * .85 + charge;
+              ctx.beginPath();
+              ctx.moveTo(...d);
+              ctx.lineTo(...a);
+              ctx.lineTo(...b);
+              ctx.stroke();
             }
           }
-          points.forEach((point) => {
-            context.fillStyle = "rgba(139, 213, 245, 0.38)";
-            context.beginPath();
-            context.arc(point.x, point.y, 1.2 * point.z, 0, Math.PI * 2);
-            context.fill();
-          });
         };
 
-        resizeEntrance();
-        window.addEventListener("resize", () => {
-          resizeEntrance();
-          drawEntrance();
-        }, { passive: true });
-        drawEntrance();
+        const render = (now) => {
+          if (entrance.classList.contains("is-hidden")) return;
+          const still = reducedEntranceMotion.matches;
+          const progress = departure && !still ? Math.min(1, Math.max(0, now - departure) / 1250) : 0;
+          if (now - started < 2150 || now - lastFrame >= 30 || departure || still) {
+            lastFrame = now;
+            if (width !== entranceCanvas.clientWidth || height !== entranceCanvas.clientHeight) resize();
+            ctx.clearRect(0, 0, width, height);
+            ctx.save();
+            ctx.translate(width / 2, height / 2);
+            aperture((now - started) / 1000, progress, still);
+            ctx.restore();
+          }
+          if (!still && progress < 1) entranceFrame = requestAnimationFrame(render);
+        };
+        const refresh = () => {
+          cancelAnimationFrame(entranceFrame);
+          entranceFrame = requestAnimationFrame(render);
+        };
+        reducedEntranceMotion.addEventListener("change", refresh, { signal: effects.signal });
+        window.addEventListener("resize", refresh, { passive: true, signal: effects.signal });
+        refresh();
       }
 
       const enterPortfolio = () => {
         if (entrance.classList.contains("is-entering")) return;
+        departure = performance.now();
         entrance.classList.add("is-entering");
         document.body.classList.add("entrance-arriving");
         window.setTimeout(() => document.body.classList.remove("entrance-arriving"), 1850);
@@ -308,6 +362,12 @@ document.addEventListener("DOMContentLoaded", () => {
   const canvas = document.getElementById("network-bg");
   const backToTop = document.querySelector(".back-to-top");
   const topbar = document.querySelector(".topbar");
+  const cover = topbar?.closest(".hero");
+  if (cover && "IntersectionObserver" in window) {
+    new IntersectionObserver(([entry]) => {
+      topbar.classList.toggle("reading", !entry.isIntersecting);
+    }, { rootMargin: "-80px 0px 0px" }).observe(cover);
+  }
   const navToggle = document.querySelector(".nav-toggle");
   const scrollCue = document.querySelector(".scroll-cue");
 
@@ -625,11 +685,103 @@ document.addEventListener("DOMContentLoaded", () => {
   let elapsed = 0;
   let inView = true;
 
+  const focus = { x: 0, y: 0, radius: 0 };
+  let waveStart = -10;
+  let tracking = false;
+  let proximity = 0;
+  let warmth = 0;
+  let ocean = 0;
+
+  function locatePortrait() {
+    if (!portrait) return;
+    const bounds = portrait.getBoundingClientRect();
+    const origin = canvas.getBoundingClientRect();
+    focus.x = bounds.left + bounds.width / 2 - origin.left;
+    focus.y = bounds.top + bounds.height / 2 - origin.top;
+    focus.radius = bounds.width / 2 + 9;
+  }
+
+  function emitWave() {
+    if (!reducedMotion.matches) waveStart = elapsed;
+  }
+
+  if (portrait) {
+    new ResizeObserver(locatePortrait).observe(portrait);
+    new MutationObserver(emitWave).observe(portrait, { attributes: true, attributeFilter: ["data-photo"] });
+    portrait.addEventListener("animationstart", event => {
+      if (event.animationName === "identityArrival") emitWave();
+    });
+    portrait.addEventListener("animationend", locatePortrait);
+    document.fonts.ready.then(locatePortrait);
+  }
+
+  // Project two tilted orbits behind the portrait, with a tapered trail on each.
+  function drawOrbits(wave) {
+    if (!focus.radius) return;
+    ctx.save();
+    ctx.translate(focus.x, focus.y);
+    ctx.globalCompositeOperation = "lighter";
+    const r = focus.radius;
+    const tint = [162 + 88 * warmth - 52 * ocean, 149 + 34 * warmth + 62 * ocean, 252 - 108 * warmth - 15 * ocean].map(Math.round).join(",");
+    const halo = ctx.createRadialGradient(0, 0, r * .85, 0, 0, r * 1.85);
+    halo.addColorStop(0, "rgba(" + tint + ",.29)");
+    halo.addColorStop(.45, "rgba(" + tint + ",.075)");
+    halo.addColorStop(1, "rgba(" + tint + ",0)");
+    ctx.fillStyle = halo;
+    ctx.fillRect(-2*r, -2*r, 4*r, 4*r);
+    if (wave < 1) {
+      const radius = r * (1 + 2.3 * wave);
+      const ripple = ctx.createRadialGradient(0, 0, radius - r * .38, 0, 0, radius + 3);
+      ripple.addColorStop(0, "rgba(" + tint + ",0)");
+      ripple.addColorStop(.94, "rgba(" + tint + ",.16)");
+      ripple.addColorStop(.97, "rgba(" + tint + ",.5)");
+      ripple.addColorStop(1, "rgba(" + tint + ",0)");
+      ctx.globalAlpha = (1 - wave) ** 2;
+      ctx.fillStyle = ripple;
+      ctx.fillRect(-radius-3, -radius-3, 2*radius+6, 2*radius+6);
+    }
+    for (const side of [-1, 1]) {
+      ctx.save();
+      ctx.rotate(side * .36 + pointer.y * .11 + Math.sin(elapsed * .2) * .08);
+      const major = r * (side > 0 ? 1.22 : 1.43);
+      const minor = r * (side > 0 ? .98 : .73) + r * .06 * pointer.x;
+      const angle = elapsed * (side > 0 ? .34 : -.46) + (side > 0 ? 3.35 : .15);
+      ctx.strokeStyle = "rgb(" + tint + ")";
+      ctx.globalAlpha = .36;
+      ctx.lineWidth = .8;
+      ctx.beginPath();
+      ctx.ellipse(0, 0, major, minor, 0, 0, Math.PI * 2);
+      ctx.stroke();
+      for (let i = 0; i < 32; i++) {
+        const a = angle - side * i * .026;
+        ctx.globalAlpha = .76 * (1 - i / 32) ** 2;
+        ctx.lineWidth = 1.6;
+        ctx.beginPath();
+        ctx.ellipse(0, 0, major, minor, 0, a, a - side * .027, side > 0);
+        ctx.stroke();
+      }
+      ctx.translate(major * Math.cos(angle), minor * Math.sin(angle));
+      const star = ctx.createRadialGradient(0, 0, 0, 0, 0, 17);
+      star.addColorStop(0, "#fff");
+      star.addColorStop(.15, "rgba(" + tint + ",.8)");
+      star.addColorStop(1, "rgba(" + tint + ",0)");
+      ctx.globalAlpha = 1;
+      ctx.fillStyle = star;
+      ctx.fillRect(-17, -17, 34, 34);
+      ctx.restore();
+    }
+    ctx.restore();
+  }
+
   function draw(delta = 0) {
     elapsed += delta;
     const easing = 1 - Math.exp(-delta * 5);
     pointer.x += (pointer.targetX - pointer.x) * easing;
     pointer.y += (pointer.targetY - pointer.y) * easing;
+    const wave = reducedMotion.matches ? 1 : Math.min(1, (elapsed - waveStart) / 1.45);
+    proximity += (Number(tracking) - proximity) * easing;
+    warmth += (Number(portrait?.dataset.photo === "new") - warmth) * easing;
+    ocean += (Number(portrait?.dataset.photo === "previous") - ocean) * easing;
     const angleY = Math.sin(elapsed * 0.22) * 0.18 + pointer.x * 0.3;
     const angleX = Math.cos(elapsed * 0.18) * 0.08 - pointer.y * 0.2;
     const scale = Math.min(width * 0.55, height * 0.95);
@@ -655,6 +807,11 @@ document.addEventListener("DOMContentLoaded", () => {
     ctx.fillStyle = glow;
     ctx.fillRect(0, 0, width, height);
 
+    for (const point of points) {
+      const distance = Math.hypot(point.x - width * (pointer.x + 1) / 2, point.y - height * (pointer.y + 1) / 2);
+      const fromRing = Math.hypot(point.x - focus.x, point.y - focus.y) - focus.radius * (1 + 2.3 * wave);
+      point.energy = Math.max(proximity * Math.exp(-distance * distance / 24000), (1 - wave) * Math.exp(-fromRing * fromRing / 6000));
+    }
     for (let i = 0; i < points.length; i += 1) {
       const a = points[i];
       for (let j = i + 1; j < points.length; j += 1) {
@@ -663,7 +820,7 @@ document.addEventListener("DOMContentLoaded", () => {
         if (distance > 0.65) {
           continue;
         }
-        const alpha = (1 - distance / 0.65) * 0.42;
+        const alpha = (1 - distance / 0.65) * (.33 + .65 * Math.max(a.energy, b.energy));
         ctx.strokeStyle = `rgba(170, 164, 237, ${alpha})`;
         ctx.lineWidth = Math.min(a.perspective, b.perspective) * 0.8;
         ctx.beginPath();
@@ -673,12 +830,12 @@ document.addEventListener("DOMContentLoaded", () => {
       }
     }
     points.sort((a, b) => b.z - a.z).forEach((point) => {
-      const radius = 1.5 * point.perspective;
+      const radius = (1.3 + 2 * point.energy) * point.perspective;
       ctx.fillStyle = "rgba(139, 213, 245, 0.07)";
       ctx.beginPath();
       ctx.arc(point.x, point.y, radius * 5, 0, Math.PI * 2);
       ctx.fill();
-      ctx.fillStyle = `rgba(180, 224, 250, ${0.45 * point.perspective})`;
+      ctx.fillStyle = `rgba(180, 224, 250, ${(.4 + point.energy) * point.perspective})`;
       ctx.beginPath();
       ctx.arc(point.x, point.y, radius, 0, Math.PI * 2);
       ctx.fill();
@@ -689,6 +846,7 @@ document.addEventListener("DOMContentLoaded", () => {
     shade.addColorStop(1, "rgba(16, 16, 24, 0)");
     ctx.fillStyle = shade;
     ctx.fillRect(0, 0, width, height);
+    drawOrbits(wave);
   }
 
   function animate(time) {
@@ -713,6 +871,7 @@ document.addEventListener("DOMContentLoaded", () => {
   }
 
   function resizeCanvas() {
+    locatePortrait();
     width = canvas.offsetWidth;
     height = canvas.offsetHeight;
     const dpr = Math.min(window.devicePixelRatio || 1, 2);
@@ -727,10 +886,12 @@ document.addEventListener("DOMContentLoaded", () => {
       return;
     }
     const bounds = hero.getBoundingClientRect();
+    tracking = true;
     pointer.targetX = (event.clientX - bounds.left) / bounds.width * 2 - 1;
     pointer.targetY = (event.clientY - bounds.top) / bounds.height * 2 - 1;
   }, { passive: true });
   hero.addEventListener("pointerleave", () => {
+    tracking = false;
     pointer.targetX = pointer.targetY = 0;
   });
   new ResizeObserver(resizeCanvas).observe(hero);

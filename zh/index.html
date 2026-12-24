@@ -11,7 +11,7 @@
   <link rel="preconnect" href="https://cdnjs.cloudflare.com">
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
   <link rel="stylesheet" href="https://unpkg.com/lenis@1.3.27/dist/lenis.css">
-  <link rel="stylesheet" href="../aboutme/css/style.css?v=20261127-1">
+  <link rel="stylesheet" href="../aboutme/css/style.css?v=20261128-8">
   <link rel="icon" type="image/png" href="../aboutme/images/favicon.png">
   <link rel="apple-touch-icon" href="../aboutme/images/favicon.png">
 </head>
@@ -22,7 +22,28 @@
     <div class="entrance-panel entrance-panel-bottom" aria-hidden="true"></div>
     <span class="entrance-pulse" aria-hidden="true"></span>
     <div class="entrance-content">
-      <svg class="entrance-mark" viewBox="0 0 160 100" fill="none" aria-hidden="true"><defs><linearGradient id="ca-silver" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#93869f"/><stop offset=".35" stop-color="#f2edf5"/><stop offset=".65" stop-color="#a9a3b6"/><stop offset="1" stop-color="#e4e1ec"/></linearGradient></defs><path pathLength="100" d="M76 23C65 12 44 12 31 25C18 38 18 62 31 75C44 88 65 88 76 77M68 84L107 16L146 84M84 59H130" /></svg>
+      <svg class="entrance-mark" viewBox="0 0 160 100" fill="none" aria-hidden="true">
+        <defs>
+          <linearGradient id="ca-silver" x2=".85" y2="1">
+            <stop stop-color="#918da9"/>
+            <stop offset=".26" stop-color="#fff"/>
+            <stop offset=".48" stop-color="#aba5c0"/>
+            <stop offset=".57" stop-color="#faf6ff"/>
+            <stop offset=".83" stop-color="#aaa3bd"/>
+            <stop offset="1" stop-color="#fff"/>
+          </linearGradient>
+          <path id="ca-profile" d="M80 32L79 15Q75 19 71 17C40 4 14 25 14 51C14 78 39 94 65 84C84 77 84 61 103 61H115L124 82L113 84V86H149V84L139 82L106 10L75 72C58 94 27 86 27 50C27 13 65 2 78 32ZM87 62L101 32L113 58H103Q93 58 87 62Z" fill-rule="evenodd"/>
+          <path id="ca-edge" pathLength="100" d="M80 32L79 15Q75 19 71 17C40 4 14 25 14 51C14 78 39 94 65 84C84 77 84 61 103 61H115L124 82L113 84V86H149V84L139 82L106 10L75 72"/>
+        </defs>
+        <g stroke="none">
+          <use href="#ca-profile" y="1.6" fill="#514965"/>
+          <use href="#ca-profile" fill="url(#ca-silver)"/>
+          <path d="M106 10L139 82L131 79L104 22Z" fill="#625b82" opacity=".52"/>
+          <path d="M14 51C14 27 34 10 57 14C34 14 21 32 21 51C21 68 30 83 50 87C29 87 14 70 14 51Z" fill="#faf8ff" opacity=".33"/>
+        </g>
+        <use href="#ca-edge" class="ca-glint" stroke="white" stroke-width="1.2"/>
+        <path class="ca-star" stroke="none" fill="#fff9ed" d="M106 -2Q107 9 115 10Q107 11 106 22Q105 11 97 10Q105 9 106 -2"/>
+      </svg>
       <p class="entrance-kicker">SELECTED WORKS</p>
       <p class="entrance-name">Chen-An, Chuang</p>
       <p class="entrance-subtitle">輕觸任意位置，開始探索</p>
@@ -228,7 +249,7 @@
         </article>
         <article data-reading-key="legal-ai" class="card featured">
           <h3>Taiwan-Land-Legal-AI</h3>
-          <p>為地政士開發全地端法規問答系統，透過 MCP 檢索土地法等法規，回答時附上可核對的法條。</p>
+          <p>統籌並參與開發地政士使用的<mark>全地端法規問答系統</mark>。系統透過 MCP 先檢索《土地法》《民法》等法規，再生成附有法條出處的回答。</p>
           <p>以第一作者身分發表的研究獲 2026 中國工業工程學會年會暨學術研討會（CIIE 2026）<mark>最佳論文獎</mark>。</p>
           <p class="project-note">論文：〈具引用驗證與結構性護欄之 Agentic 法律問答系統：以都市更新法規為例〉</p>
         </article>
@@ -291,8 +312,20 @@
           <p>以水果品質分類 API 與 n8n 流程整合獲第一名。</p>
         </article>
         <article>
+          <h3>2026 AI Award AI 創意設計大賽</h3>
+          <p>以 Taiwan-Land-Legal-AI 地政法規問答系統獲研究所組優等。</p>
+        </article>
+        <article>
+          <h3>AMD AI Agent Online Hackathon</h3>
+          <p>以 Taiwan-Land-Legal-AI 入圍決選。</p>
+        </article>
+        <article>
+          <h3>2024 ERP 實習顧問結案競賽</h3>
+          <p>擔任專案經理，帶領團隊以 SAP 產品碳足跡系統獲第二名。</p>
+        </article>
+        <article>
           <h3>SAP S/4HANA ERP Application Engineer</h3>
-          <p>CERPS SAP S/4HANA 企業資源規劃軟體應用師證照。</p>
+          <p>2024 年 6 月取得 CERPS 核發的 SAP S/4HANA 企業資源規劃軟體應用師證照（財務模組）。</p>
         </article>
         <article>
           <h3>桃園青創力學生創業競賽</h3>
@@ -309,6 +342,7 @@
       <p class="section-kicker">Leadership</p>
       <h2>團隊與領導</h2>
       <ul class="leadership-list">
+        <li><span class="leadership-role">返校演講講者</span><span class="leadership-context">2026 年 12 月 · 國立東華大學資訊管理學系〈方向是試出來的：在東華做過的那些嘗試〉</span></li>
         <li><span class="leadership-role">團長、SAP FI 與 ABAP 模組講師</span><span class="leadership-context">ERP 學生團隊</span></li>
         <li><span class="leadership-role">計畫負責人</span><span class="leadership-context">2024 國立東華大學資訊管理學系畢業專題暨大學社會責任實踐（USR）－洄瀾共好計畫成果發表會</span></li>
         <li><span class="leadership-role">總召集人</span><span class="leadership-context">2025 國立臺灣科技大學資訊管理系專題競賽</span></li>
@@ -349,6 +383,6 @@
   </button>
 
   <script src="https://unpkg.com/lenis@1.3.27/dist/lenis.min.js"></script>
-  <script src="../aboutme/js/script.js?v=20261125-2"></script>
+  <script src="../aboutme/js/script.js?v=20261128-8"></script>
 </body>
 </html>
