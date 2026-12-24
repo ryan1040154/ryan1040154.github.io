@@ -11,7 +11,7 @@
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
   <link rel="canonical" href="./">
   <link rel="stylesheet" href="https://unpkg.com/lenis@1.3.27/dist/lenis.css">
-  <link rel="stylesheet" href="aboutme/css/style.css?v=20261128-8">
+  <link rel="stylesheet" href="aboutme/css/style.css?v=20261128-11">
   <link rel="icon" type="image/png" href="aboutme/images/favicon.png">
   <link rel="apple-touch-icon" href="aboutme/images/favicon.png">
 </head>
@@ -24,25 +24,22 @@
     <div class="entrance-content">
       <svg class="entrance-mark" viewBox="0 0 160 100" fill="none" aria-hidden="true">
         <defs>
-          <linearGradient id="ca-silver" x2=".85" y2="1">
-            <stop stop-color="#918da9"/>
-            <stop offset=".26" stop-color="#fff"/>
-            <stop offset=".48" stop-color="#aba5c0"/>
-            <stop offset=".57" stop-color="#faf6ff"/>
-            <stop offset=".83" stop-color="#aaa3bd"/>
-            <stop offset="1" stop-color="#fff"/>
+          <linearGradient id="ca-silver" gradientUnits="userSpaceOnUse" x1="22" y1="20" x2="134" y2="80">
+            <stop stop-color="#fffcf8"/>
+            <stop offset=".31" stop-color="#b4adc9"/>
+            <stop offset=".56" stop-color="#fcfbff"/>
+            <stop offset=".8" stop-color="#d0c9e3"/>
+            <stop offset="1" stop-color="#fff0d9"/>
           </linearGradient>
-          <path id="ca-profile" d="M80 32L79 15Q75 19 71 17C40 4 14 25 14 51C14 78 39 94 65 84C84 77 84 61 103 61H115L124 82L113 84V86H149V84L139 82L106 10L75 72C58 94 27 86 27 50C27 13 65 2 78 32ZM87 62L101 32L113 58H103Q93 58 87 62Z" fill-rule="evenodd"/>
-          <path id="ca-edge" pathLength="100" d="M80 32L79 15Q75 19 71 17C40 4 14 25 14 51C14 78 39 94 65 84C84 77 84 61 103 61H115L124 82L113 84V86H149V84L139 82L106 10L75 72"/>
+          <path id="ca-profile" pathLength="100" d="M75 27A34 34 0 1 0 80.16 65.7L106 16L141.36 84"/>
         </defs>
-        <g stroke="none">
-          <use href="#ca-profile" y="1.6" fill="#514965"/>
-          <use href="#ca-profile" fill="url(#ca-silver)"/>
-          <path d="M106 10L139 82L131 79L104 22Z" fill="#625b82" opacity=".52"/>
-          <path d="M14 51C14 27 34 10 57 14C34 14 21 32 21 51C21 68 30 83 50 87C29 87 14 70 14 51Z" fill="#faf8ff" opacity=".33"/>
+        <g stroke-linecap="butt" stroke-linejoin="miter">
+          <use href="#ca-profile" stroke="url(#ca-silver)" stroke-width="4.4"/>
+          <path d="M93 60H128.88" stroke="url(#ca-silver)" stroke-width="3.2"/>
+          <path d="M106 16L141.36 84" stroke="#fff7ed" stroke-width="1" opacity=".65"/>
+          <use href="#ca-profile" class="ca-glint" stroke="white" stroke-width="2"/>
         </g>
-        <use href="#ca-edge" class="ca-glint" stroke="white" stroke-width="1.2"/>
-        <path class="ca-star" stroke="none" fill="#fff9ed" d="M106 -2Q107 9 115 10Q107 11 106 22Q105 11 97 10Q105 9 106 -2"/>
+        <path class="ca-star" stroke="none" fill="#fff9ed" d="M106 3Q107 12 114 13Q107 14 106 23Q105 14 98 13Q105 12 106 3"/>
       </svg>
       <p class="entrance-kicker">SELECTED WORKS</p>
       <p class="entrance-name">Chen-An, Chuang</p>
@@ -383,6 +380,6 @@
   </button>
 
   <script src="https://unpkg.com/lenis@1.3.27/dist/lenis.min.js"></script>
-  <script src="aboutme/js/script.js?v=20261128-8"></script>
+  <script src="aboutme/js/script.js?v=20261128-10"></script>
 </body>
 </html>

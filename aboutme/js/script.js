@@ -215,7 +215,7 @@ document.addEventListener("DOMContentLoaded", () => {
         const resize = () => {
           width = entranceCanvas.clientWidth;
           height = entranceCanvas.clientHeight;
-          const ratio = Math.min(devicePixelRatio, 1.75, Math.sqrt(3200000 / (width * height)));
+          const ratio = Math.min(Math.max(devicePixelRatio, 1.35), 2, Math.sqrt(4200000 / (width * height)));
           entranceCanvas.width = width * ratio;
           entranceCanvas.height = height * ratio;
           ctx.setTransform(ratio, 0, 0, ratio, 0, 0);
@@ -241,6 +241,9 @@ document.addEventListener("DOMContentLoaded", () => {
             ctx.fillStyle = paint;
             ctx.fill();
           };
+          // All three layers share one moving light, displaced by their depth.
+          const azimuth = time * .29 + .36 * Math.sin(time * .62) + progress * 3.4;
+          ctx.lineJoin = "round";
           for (let bank = 0; bank < 3; bank++) {
             const direction = bank === 1 ? -1 : 1;
             // Start farther away, letting each layer settle at its own pace.
@@ -268,29 +271,55 @@ document.addEventListener("DOMContentLoaded", () => {
               const d = project(1.85, tilt, .24);
               const edge = project(1.018, step * .84, .018);
               const tip = project(1.85, tilt + step * .84, .21);
-              const incidence = Math.cos(angle * 2 - time * .39 - progress * 6 + bank);
+              const incidence = Math.cos(2 * (angle - azimuth) + bank * .44);
+              const specular = ((1 + incidence) / 2) ** 28;
               const ripple = idle * (.5 + .5 * Math.cos(angle - cycle * 2.1 + bank * .48)) ** 8;
               const light = Math.min(1, .16 + .84 * ((incidence + 1) / 2) ** 5 + ripple);
-              const warmth = Math.max(0, Math.sin(angle + time * .19)) ** 6;
-              const silver = "rgb(" + (194 + 61 * warmth) + ", " + (204 + 21 * warmth) + ", " + (255 - 67 * warmth) + ")";
-              const metal = ctx.createLinearGradient(...a, ...c);
-              metal.addColorStop(0, "#151422");
-              metal.addColorStop(.12, "#423d59");
-              metal.addColorStop(.32 + .19 * incidence, silver);
-              metal.addColorStop(.64, "#494268");
-              metal.addColorStop(1, "#11121d");
-              ctx.globalAlpha = reveal * Math.min(1, (z - .08) * 6) * (.35 + light * .35 + charge * .3);
-              face([a, b, edge], "#b2a5d5");
+              const warmth = Math.max(0, Math.sin(angle - azimuth + 1.45)) ** 5;
+              const silver = "rgb(" + (188 + 67 * warmth) + ", " + (198 + 28 * warmth) + ", " + (255 - 70 * warmth) + ")";
+              const peak = .27 + .14 * Math.sin(angle * 2 - time * .52 + bank * .68);
+              const opacity = reveal * Math.min(1, (z - .08) * 6);
+              const glass = ctx.createLinearGradient(...a, ...c);
+              glass.addColorStop(0, "#ada6db");
+              glass.addColorStop(.045, "#342e50");
+              glass.addColorStop(peak - .065, "#746e9b");
+              glass.addColorStop(peak, silver);
+              glass.addColorStop(peak + .12, "#635984");
+              glass.addColorStop(.74, "#19192d99");
+              glass.addColorStop(1, "#19192d00");
+              ctx.globalAlpha = opacity * (.26 + light * .24);
+              face([a, b, edge], silver);
               face([b, c, tip, edge], "#0b0b16");
-              ctx.globalAlpha *= .32 + light * .45 + charge * .23;
-              face([a, b, c, d], metal);
-              ctx.strokeStyle = silver;
-              ctx.lineWidth = .65 + light * .85 + charge;
+              ctx.globalAlpha = opacity * (.115 + light * .28 + charge * .19);
+              face([a, b, c, d], glass);
+
+              // Taper the long edge and concentrate the glint at the inside bevel.
+              const bevel = ctx.createLinearGradient(...a, ...d);
+              bevel.addColorStop(0, "#fffbff");
+              bevel.addColorStop(.09, silver);
+              bevel.addColorStop(.55, "#aaa6df44");
+              bevel.addColorStop(.92, "#aaa6df00");
+              ctx.globalAlpha = opacity * (.21 + light * .57 + charge * .2);
+              ctx.strokeStyle = bevel;
+              ctx.lineWidth = .75 + specular * .58;
               ctx.beginPath();
               ctx.moveTo(...d);
               ctx.lineTo(...a);
               ctx.lineTo(...b);
               ctx.stroke();
+              const flare = specular + ripple * .65;
+              if (flare > .025) {
+                const spread = Math.min(inner / z, radius * 2) * .28;
+                const bloom = ctx.createRadialGradient(...a, 0, ...a, spread);
+                bloom.addColorStop(0, "#fffaff");
+                bloom.addColorStop(.1, silver);
+                bloom.addColorStop(1, "transparent");
+                ctx.globalCompositeOperation = "lighter";
+                ctx.globalAlpha = opacity * flare * (.19 + .12 * charge);
+                ctx.fillStyle = bloom;
+                ctx.fillRect(a[0] - spread, a[1] - spread, spread * 2, spread * 2);
+                ctx.globalCompositeOperation = "source-over";
+              }
             }
           }
         };

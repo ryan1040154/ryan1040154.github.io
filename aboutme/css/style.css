@@ -209,8 +209,6 @@ a:focus-visible, button:focus-visible { outline: 2px solid var(--gold); outline-
 .site-entrance:focus { outline: none; }
 .site-entrance:focus-visible .entrance-subtitle {
   color: #f2edf9;
-  text-decoration: underline;
-  text-underline-offset: .35em;
 }
 
 .site-entrance.is-entering .entrance-content {
@@ -2038,7 +2036,7 @@ main .card { padding: clamp(19px, 2.4vw, 32px); }
 }
 .ca-glint, .ca-star { opacity: 0; }
 .ca-glint { stroke-dasharray: 13 87; filter: drop-shadow(0 0 2px #d3caff); }
-.ca-star { transform-origin: 106px 10px; filter: drop-shadow(0 0 3px #fff); }
+.ca-star { transform-origin: 106px 13px; filter: drop-shadow(0 0 3px #fff); }
 @media (prefers-reduced-motion: no-preference) {
   .site-entrance:not(.is-entering) .entrance-mark {
     animation: var(--intro), monogramLight 3.4s ease-in-out infinite;
