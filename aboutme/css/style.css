@@ -60,6 +60,9 @@ a:focus-visible, button:focus-visible { outline: 2px solid var(--gold); outline-
   --entrance-y: 50%;
 }
 
+/* Keep the reserved scrollbar gutter dark while the entrance is showing. */
+html:not(.skip-entrance):has(.site-entrance:not(.is-hidden)) { background: #101018; }
+
 .skip-entrance .site-entrance,
 .site-entrance.is-hidden {
   display: none;
